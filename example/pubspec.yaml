@@ -4,13 +4,14 @@ version: 1.0.0
 publish_to: none
 
 environment:
-  sdk: ^3.4.0
+  sdk: ^3.12.0
 
 dependencies:
   center_the_widgets:
     path: ../
   flutter:
     sdk: flutter
+  material_ui: ^1.0.0
 
 dev_dependencies:
   flutter_test:

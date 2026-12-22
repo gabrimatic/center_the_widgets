@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// Centers a child widget inside the available screen and limits its size.
 ///
@@ -10,10 +10,14 @@ import 'package:flutter/material.dart';
 class CenterTheWidgets extends StatelessWidget {
   /// The widget that should keep a mobile-friendly size.
   ///
-  /// For app-wide behavior, wrap the root screen:
+  /// For app-wide behavior, including pushed routes and dialogs, wrap the
+  /// navigator:
   ///
   /// ```dart
-  /// runApp(MaterialApp(home: CenterTheWidgets(child: YourHomeWidget())));
+  /// MaterialApp(
+  ///   builder: (context, child) => CenterTheWidgets(child: child!),
+  ///   home: const YourHomeWidget(),
+  /// );
   /// ```
   final Widget child;
 
@@ -49,6 +53,14 @@ class CenterTheWidgets extends StatelessWidget {
   /// Where the constrained child should sit inside the available background.
   final AlignmentGeometry alignment;
 
+  /// Whether [child] sees its own size as the [MediaQuery] size.
+  ///
+  /// Off by default, so [child] keeps reading the size of the whole screen.
+  /// Turn it on when the layout inside uses `MediaQuery.sizeOf(context)` for
+  /// widths or breakpoints and should behave as on a screen of the centered
+  /// size.
+  final bool resizeMediaQuery;
+
   /// Creates a centered, optionally size-limited surface for [child].
   const CenterTheWidgets({
     super.key,
@@ -61,6 +73,7 @@ class CenterTheWidgets extends StatelessWidget {
     this.edgesImageFit = BoxFit.cover,
     this.edgesImageAlignment = Alignment.center,
     this.alignment = Alignment.center,
+    this.resizeMediaQuery = false,
   })  : assert(maxWidthToResize > 0),
         assert(maxHeightToResize == null || maxHeightToResize > 0);
 
@@ -103,11 +116,23 @@ class CenterTheWidgets extends StatelessWidget {
             child: SizedBox(
               width: width,
               height: height,
-              child: child,
+              child: _withMediaQuery(
+                context,
+                Size(width, height ?? availableHeight ?? double.infinity),
+              ),
             ),
           ),
         );
       },
     );
+  }
+
+  Widget _withMediaQuery(BuildContext context, Size size) {
+    if (!resizeMediaQuery) return child;
+
+    final mediaQuery = MediaQuery.maybeOf(context);
+    if (mediaQuery == null) return child;
+
+    return MediaQuery(data: mediaQuery.copyWith(size: size), child: child);
   }
 }

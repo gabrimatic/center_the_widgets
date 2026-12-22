@@ -4,6 +4,20 @@ This changelog tracks notable CenterTheWidgets changes.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.1.0] - 2026-12-22
+
+### Added
+
+- Added `resizeMediaQuery`. When it is on, the child sees the centered size as the screen size, so layouts that read `MediaQuery.sizeOf(context)` fit. It is off by default.
+
+### Changed
+
+- The package no longer imports `package:flutter/material.dart`, which current Flutter deprecates. It works with `material_ui`, `cupertino_ui`, and the older libraries.
+
+### Fixed
+
+- Fixed the README and API docs for app-wide use. Wrapping `home` centers one screen; wrap in `MaterialApp.builder` to keep pushed routes, dialogs, and sheets centered.
+
 ## [2.0.1] - 2026-10-15
 
 ### Changed

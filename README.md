@@ -20,14 +20,14 @@ background instead of stretched UI.
 | Mobile layout on wide screens | Keeps the child at a maximum width and centers it in the available space. |
 | Web and desktop release without a full responsive rewrite | Preserves the phone-sized surface while you plan deeper responsive work. |
 | Branded or calmer side area | Fills the edges with a color or image. |
-| App-wide behavior | Wrap the root screen so dialogs, sheets, and route content stay in the same centered surface. |
+| App-wide behavior | Wrap the navigator once so dialogs, sheets, and pushed routes stay in the same centered surface. |
 | Fine control | Tune width, optional height, child alignment, image fit, and image alignment. |
 
 ## Install
 
 ```yaml
 dependencies:
-  center_the_widgets: ^2.0.1
+  center_the_widgets: ^2.1.0
 ```
 
 ```dart
@@ -49,20 +49,25 @@ return CenterTheWidgets(
 );
 ```
 
-For app-wide behavior, wrap the root screen:
+For app-wide behavior, wrap the navigator in `builder`. Pushed routes, dialogs,
+and sheets then stay inside the centered surface too:
 
 ```dart
 void main() {
   runApp(
-    const MaterialApp(
-      home: CenterTheWidgets(
+    MaterialApp(
+      builder: (context, child) => CenterTheWidgets(
         maxWidthToResize: 430,
-        child: HomeScreen(),
+        child: child!,
       ),
+      home: const HomeScreen(),
     ),
   );
 }
 ```
+
+Wrapping only `home` centers that one screen. Routes you push from it use the
+full width.
 
 By default, `enabled` follows Flutter's `kIsWeb`. Set `enabled: true` when you
 want the same centered surface on desktop, tablet, or mobile.
@@ -127,6 +132,11 @@ CenterTheWidgets(
 | `edgesImageFit` | `BoxFit.cover` | Fit used by `edgesImage`. |
 | `edgesImageAlignment` | `Alignment.center` | Image alignment used by `edgesImage`. |
 | `alignment` | `Alignment.center` | Child position inside the available space. |
+| `resizeMediaQuery` | `false` | Report the centered size to the child as the screen size. |
+
+Set `resizeMediaQuery: true` when the layout inside reads
+`MediaQuery.sizeOf(context)`. The child then sees a 430 wide screen instead of
+the full window, so its breakpoints and widths match the space it really has.
 
 ## Example
 
@@ -140,7 +150,9 @@ easy to see.
 
 ## Compatibility
 
-CenterTheWidgets 2.x targets Dart 3 and current Flutter stable releases. Use the
+CenterTheWidgets 2.x targets Dart 3 and current Flutter stable releases. It uses
+only Flutter's core widgets, so it works the same with `material_ui`,
+`cupertino_ui`, and the older `package:flutter/material.dart`. Use the
 1.x line only if you still need the old Dart 2 constraint.
 
 ## License
