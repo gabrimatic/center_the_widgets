@@ -4,11 +4,12 @@ This changelog tracks notable CenterTheWidgets changes.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [2.1.0] - 2026-12-22
+## [2.1.0] - 2026-12-23
 
 ### Added
 
-- Added `resizeMediaQuery`. When it is on, the child sees the centered size as the screen size, so layouts that read `MediaQuery.sizeOf(context)` fit. It is off by default.
+- Added `scrollFromEdges`. The mouse wheel now scrolls the child from the side areas too, as on a website. It is on by default; set it to false for the old behavior.
+- Added `resizeMediaQuery`. When it is on, the child sees the centered size as the screen size, so layouts that read `MediaQuery.sizeOf(context)` fit. Notch, keyboard, and fold areas are counted from the edges of the child. It is off by default.
 
 ### Changed
 
@@ -16,6 +17,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Changing `enabled` no longer throws away the state of the child, such as its scroll position and open routes. You can now switch it with the window size.
+- Fixed a crash inside widgets that ask for intrinsic sizes, such as `IntrinsicHeight`.
+- Fixed `maxHeightToResize` being ignored when neither the parent nor a `MediaQuery` limits the height.
 - Fixed the README and API docs for app-wide use. Wrapping `home` centers one screen; wrap in `MaterialApp.builder` to keep pushed routes, dialogs, and sheets centered.
 
 ## [2.0.1] - 2026-10-15

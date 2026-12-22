@@ -70,7 +70,15 @@ Wrapping only `home` centers that one screen. Routes you push from it use the
 full width.
 
 By default, `enabled` follows Flutter's `kIsWeb`. Set `enabled: true` when you
-want the same centered surface on desktop, tablet, or mobile.
+want the same centered surface on desktop, tablet, or mobile. You can change it
+while the app runs, and the child keeps its state:
+
+```dart
+CenterTheWidgets(
+  enabled: MediaQuery.sizeOf(context).width > 900,
+  child: child!,
+);
+```
 
 ## Before And After
 
@@ -133,10 +141,12 @@ CenterTheWidgets(
 | `edgesImageAlignment` | `Alignment.center` | Image alignment used by `edgesImage`. |
 | `alignment` | `Alignment.center` | Child position inside the available space. |
 | `resizeMediaQuery` | `false` | Report the centered size to the child as the screen size. |
+| `scrollFromEdges` | `true` | Let the mouse wheel scroll the child from the area around it. |
 
 Set `resizeMediaQuery: true` when the layout inside reads
 `MediaQuery.sizeOf(context)`. The child then sees a 430 wide screen instead of
 the full window, so its breakpoints and widths match the space it really has.
+Notch and keyboard areas are counted from the edges of the child as well.
 
 ## Example
 
