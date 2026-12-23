@@ -75,6 +75,13 @@ class CenterTheWidgets extends StatefulWidget {
   /// [child] at the same height.
   final bool scrollFromEdges;
 
+  /// How [child] is cut off at its edges.
+  ///
+  /// By default nothing of [child] shows outside of its box, so page
+  /// transitions stay inside too. Use [Clip.none] when [child] has a shadow
+  /// that should fall on the area around it.
+  final Clip clipBehavior;
+
   /// Creates a centered, optionally size-limited surface for [child].
   const CenterTheWidgets({
     super.key,
@@ -89,6 +96,7 @@ class CenterTheWidgets extends StatefulWidget {
     this.alignment = Alignment.center,
     this.resizeMediaQuery = false,
     this.scrollFromEdges = true,
+    this.clipBehavior = Clip.hardEdge,
   })  : assert(maxWidthToResize > 0),
         assert(maxHeightToResize == null || maxHeightToResize > 0);
 
@@ -154,7 +162,10 @@ class _CenterTheWidgetsState extends State<CenterTheWidgets> {
                 width: widget.maxWidthToResize,
                 height: maxHeight,
               ),
-              child: child,
+              child: ClipRect(
+                clipBehavior: widget.clipBehavior,
+                child: child,
+              ),
             ),
           ),
         ),

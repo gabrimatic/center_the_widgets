@@ -1,15 +1,9 @@
-# CenterTheWidgets Example
+# CenterTheWidgets example
 
-This example shows a mobile-first Flutter screen running inside a constrained
-center surface on large displays.
+A phone layout that stays centered in a wide window.
 
-Run it locally:
-
-```bash
-cd example
+```sh
 flutter run -d chrome
 ```
 
-The orange content deliberately asks for a very wide layout. With
-`CenterTheWidgets`, the app keeps a readable mobile width while the surrounding
-area uses the configured background color.
+Use the switch in the app bar to compare it with the stretched layout. Open a message to see that new routes stay centered too.

@@ -4,6 +4,21 @@ This changelog tracks notable CenterTheWidgets changes.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.2.0] - 2026-12-23
+
+### Added
+
+- Added `clipBehavior`. The child is now cut off at its edges by default. Use `Clip.none` when the child has a shadow that should fall on the area around it.
+
+### Changed
+
+- Rewrote the README around setup and options.
+- The example is now a small inbox app with a switch to compare both layouts, with new screenshots.
+
+### Fixed
+
+- Page transitions no longer slide over the area around the child.
+
 ## [2.1.0] - 2026-12-23
 
 ### Added
