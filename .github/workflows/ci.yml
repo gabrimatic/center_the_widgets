@@ -75,3 +75,41 @@ jobs:
       - name: Analyze example
         working-directory: example
         run: flutter analyze
+
+  oldest-flutter:
+    name: Oldest supported Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Flutter 3.22
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: 3.22.0
+          cache: true
+
+      # The package's own development tools need a newer Flutter, so a new app
+      # uses it the way people on 3.22 do.
+      - name: Build an app with the package
+        run: |
+          flutter create --platforms web --empty "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          flutter pub add center_the_widgets --path "$GITHUB_WORKSPACE"
+          cat > lib/main.dart <<'DART'
+          import 'package:center_the_widgets/center_the_widgets.dart';
+          import 'package:flutter/material.dart';
+
+          void main() => runApp(
+                MaterialApp(
+                  builder: (context, child) => CenterTheWidgets(
+                    resizeMediaQuery: true,
+                    child: child!,
+                  ),
+                  home: const Scaffold(body: Text('Hello')),
+                ),
+              );
+          DART
+          flutter build web

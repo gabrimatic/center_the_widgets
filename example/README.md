@@ -1,9 +1,9 @@
 # CenterTheWidgets example
 
-A phone layout that stays centered in a wide window.
+An inbox app that you can switch between stretched, centered, and card.
 
 ```sh
 flutter run -d chrome
 ```
 
-Use the switch in the app bar to compare it with the stretched layout. Open a message to see that new routes stay centered too.
+Scroll from the side area, open a message, and write a new one to see that everything stays with the app.

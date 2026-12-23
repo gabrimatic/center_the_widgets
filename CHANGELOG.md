@@ -4,6 +4,25 @@ This changelog tracks notable CenterTheWidgets changes.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.3.0] - 2026-12-23
+
+### Added
+
+- Added `childDecoration` for rounded corners, a border, or a shadow around the app.
+- Added `onEdgesImageError`, called when the background image cannot be loaded.
+- Two fingers on a trackpad scroll the app from the side area on macOS, Windows, Linux, and iPadOS, as the mouse wheel does.
+
+### Changed
+
+- `Overlay.of(context, rootOverlay: true)` now finds an overlay that covers the whole window. Something your app puts there, such as a toast, spans the window instead of the centered app.
+- The README sets `resizeMediaQuery: true` for whole apps. Without it, Flutter's date and time pickers use their landscape layout and get squeezed.
+
+### Fixed
+
+- Text selection and right-click menus appeared beside the text or were cut off.
+- The mouse wheel did nothing next to an app bar or a navigation bar, and above or below an app with a maximum height.
+- Animations in the app no longer repaint the area around it.
+
 ## [2.2.0] - 2026-12-23
 
 ### Added
