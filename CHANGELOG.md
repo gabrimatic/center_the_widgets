@@ -14,7 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- `Overlay.of(context, rootOverlay: true)` now finds an overlay that covers the whole window. Something your app puts there, such as a toast, spans the window instead of the centered app.
+- Around a whole app, `Overlay.of(context, rootOverlay: true)` now finds an overlay that covers the whole window. Something your app puts there, such as a toast, spans the window instead of the centered app.
+- Text selection menus open in that overlay. If your own `contextMenuBuilder` opens a route or dialog, use `editableTextState.context` for it, because the `context` of the menu no longer has a navigator above it.
+- The mouse wheel scrolls from the side area, but no longer zooms an `InteractiveViewer` from there.
 - The README sets `resizeMediaQuery: true` for whole apps. Without it, Flutter's date and time pickers use their landscape layout and get squeezed.
 
 ### Fixed

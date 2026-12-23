@@ -6,7 +6,7 @@
 
 **Keeps a Flutter app that was designed for phones centered and readable on the web, desktops, and tablets.**
 
-You wrap the app once and set a maximum width. Routes, dialogs, and menus stay with it.
+You wrap the app once and set a maximum width. Routes and dialogs stay with it.
 
 <p align="center">
   <img src="https://github.com/gabrimatic/center_the_widgets/raw/master/assets/hero.png" width="860" alt="The same inbox app in a wide window: stretched without CenterTheWidgets, and centered with it">
@@ -108,8 +108,9 @@ The mouse wheel and a trackpad scroll the app from the area around it too, as on
 
 ## Good to know
 
-- With `resizeMediaQuery`, the value label of a Material `Slider` appears at the wrong place, because Flutter positions it by window coordinates. Set `showValueIndicator: ShowValueIndicator.never` on these sliders.
+- With `resizeMediaQuery`, the value label of a Material `Slider` or `RangeSlider` appears at the wrong place, because Flutter positions it by window coordinates. Set `showValueIndicator: ShowValueIndicator.never` on these sliders.
 - `resizeMediaQuery` does not work inside widgets that ask for intrinsic sizes, such as `IntrinsicHeight`.
+- Around a whole app, text selection menus open above the app, so they can sit next to the text. In your own `contextMenuBuilder`, open routes with `editableTextState.context` instead of the `context` of the menu. Put a `Theme` that should reach these menus around `CenterTheWidgets`.
 - When you wrap a part of a page, put a `Material` or `Scaffold` inside. Otherwise the tap effects of buttons and list tiles hide behind `color`.
 
 ## Links

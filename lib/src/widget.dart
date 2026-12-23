@@ -82,8 +82,8 @@ class CenterTheWidgets extends StatefulWidget {
   /// It expects [child] to fill the available height, as a screen does. It
   /// needs the final size while building, so it does not work inside widgets
   /// that ask for intrinsic sizes, such as [IntrinsicHeight]. The value label
-  /// of a Material `Slider` is placed by window coordinates and appears at the
-  /// wrong spot in this mode.
+  /// of a Material `Slider` or `RangeSlider` is placed by window coordinates and
+  /// appears at the wrong spot in this mode.
   final bool resizeMediaQuery;
 
   /// Whether the mouse wheel scrolls [child] from the area around it too.
@@ -135,17 +135,19 @@ class _CenterTheWidgetsState extends State<CenterTheWidgets> {
     final child = KeyedSubtree(key: _childKey, child: widget.child);
     if (!widget.enabled) return child;
 
-    // Text selection menus and the magnifier go to the outermost overlay and
-    // are placed by window coordinates. Without an overlay that covers the
-    // whole area, that is the navigator inside the child, and they end up
-    // beside the text or cut off.
-    final surface = Overlay.wrap(
-      clipBehavior: Clip.none,
-      child: _buildSurface(context, child),
-    );
+    final surface = _buildSurface(context, child);
+
+    // Inside a page, menus already have an overlay that covers the window.
+    if (Overlay.maybeOf(context) != null) return surface;
+
+    // Around a whole app, the outermost overlay would be the one of the
+    // navigator inside the child. Text selection menus and the magnifier go
+    // there and are placed by window coordinates, so they would end up beside
+    // the text or cut off.
+    final overlay = Overlay.wrap(clipBehavior: Clip.none, child: surface);
     return Directionality.maybeOf(context) == null
-        ? Directionality(textDirection: TextDirection.ltr, child: surface)
-        : surface;
+        ? Directionality(textDirection: TextDirection.ltr, child: overlay)
+        : overlay;
   }
 
   Widget _buildSurface(BuildContext context, Widget child) {
@@ -213,13 +215,58 @@ class _CenterTheWidgetsState extends State<CenterTheWidgets> {
     final content = RepaintBoundary(child: child);
     final decoration = widget.childDecoration;
 
-    return decoration == null
-        ? ClipRect(clipBehavior: widget.clipBehavior, child: content)
-        : Container(
-            decoration: decoration,
-            clipBehavior: widget.clipBehavior,
-            child: content,
-          );
+    if (decoration == null) {
+      return ClipRect(clipBehavior: widget.clipBehavior, child: content);
+    }
+
+    final (background, border) = _separateBorder(decoration);
+    return Container(
+      padding: decoration.padding,
+      decoration: background,
+      foregroundDecoration: border,
+      clipBehavior: widget.clipBehavior,
+      child: content,
+    );
+  }
+
+  /// Splits the border off [decoration], to paint it in front of the child.
+  ///
+  /// The corners of the child would cover a rounded border behind it.
+  static (Decoration, Decoration?) _separateBorder(Decoration decoration) {
+    if (decoration is BoxDecoration && decoration.border != null) {
+      return (
+        BoxDecoration(
+          color: decoration.color,
+          image: decoration.image,
+          borderRadius: decoration.borderRadius,
+          boxShadow: decoration.boxShadow,
+          gradient: decoration.gradient,
+          backgroundBlendMode: decoration.backgroundBlendMode,
+          shape: decoration.shape,
+        ),
+        BoxDecoration(
+          border: decoration.border,
+          borderRadius: decoration.borderRadius,
+          shape: decoration.shape,
+        ),
+      );
+    }
+    if (decoration is ShapeDecoration) {
+      final shape = decoration.shape;
+      if (shape is OutlinedBorder && shape.side != BorderSide.none) {
+        return (
+          ShapeDecoration(
+            color: decoration.color,
+            image: decoration.image,
+            gradient: decoration.gradient,
+            shadows: decoration.shadows,
+            shape: shape.copyWith(side: BorderSide.none),
+          ),
+          ShapeDecoration(shape: shape),
+        );
+      }
+    }
+    return (decoration, null);
   }
 
   /// The media query of a screen as large as the child.
@@ -228,7 +275,7 @@ class _CenterTheWidgetsState extends State<CenterTheWidgets> {
       constraints.hasBoundedWidth ? constraints.maxWidth : data.size.width,
       constraints.hasBoundedHeight ? constraints.maxHeight : data.size.height,
     );
-    final size = Size(
+    final outer = Size(
       math.min(available.width, widget.maxWidthToResize),
       math.min(
         available.height,
@@ -236,14 +283,23 @@ class _CenterTheWidgetsState extends State<CenterTheWidgets> {
       ),
     );
 
+    // A border takes its space from the child.
+    final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
+    final border =
+        (widget.childDecoration?.padding ?? EdgeInsets.zero).resolve(direction);
+    final size = Size(
+      math.max(0, outer.width - border.horizontal),
+      math.max(0, outer.height - border.vertical),
+    );
+
     // Insets are measured from the screen edges, so they can only be moved
     // when it is known where on the screen the child is.
     if (available != data.size) return data.copyWith(size: size);
 
-    final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
     final offset = widget.alignment
-        .resolve(direction)
-        .alongOffset(available - size as Offset);
+            .resolve(direction)
+            .alongOffset(available - outer as Offset) +
+        border.topLeft;
     final wanted = offset & size;
     final visible = wanted.intersect(Offset.zero & data.size);
 
@@ -333,7 +389,9 @@ class _CenterTheWidgetsState extends State<CenterTheWidgets> {
 
       for (final hit in hits.path) {
         if (identical(hit.target, self)) break;
-        if (hit.target is RenderAbstractViewport) {
+        final target = hit.target;
+        if (target is RenderAbstractViewport ||
+            target is RenderEditable && target.maxScrollExtent > 0) {
           return (position: inside, hits: hits);
         }
       }
